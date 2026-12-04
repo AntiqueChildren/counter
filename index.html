@@ -1,2 +1,32 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>カウンター</title><style>body{font-family:system-ui,sans-serif;background:#f1f5f9;color:#172033;display:grid;place-items:center;min-height:95vh;margin:0}main{text-align:center;width:min(85vw,420px);background:white;padding:24px;border-radius:24px;box-sizing:border-box}output{display:block;font-size:88px;font-weight:bold;margin:24px 0}button{font-size:36px;min-height:76px;width:45%;border:0;border-radius:14px;background:#2459a8;color:white;touch-action:manipulation}button.minus{background:#536174}button.reset{display:block;margin:20px auto 0;width:94%;font-size:20px;min-height:48px;background:#e5eaf0;color:#172033}</style></head><body><main><h1>カウンター</h1><output id="count" aria-live="polite">0</output><button id="plus" aria-label="増やす">＋</button> <button id="minus" class="minus" aria-label="減らす">－</button><button id="reset" class="reset">リセット</button></main><script>let count=0;const display=document.getElementById('count');function update(n){count=n;display.textContent=count;}document.getElementById('plus').onclick=()=>update(count+1);document.getElementById('minus').onclick=()=>update(count-1);document.getElementById('reset').onclick=()=>update(0);</script></body></html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>カウンター</title><style>body{font-family:system-ui,sans-serif;background:#f1f5f9;color:#172033;display:grid;place-items:center;min-height:95vh;margin:0}main{text-align:center;width:min(85vw,420px);background:white;padding:24px;border-radius:24px;box-sizing:border-box}output{display:block;font-size:88px;font-weight:bold;margin:24px 0}button{font-size:36px;min-height:76px;width:45%;border:0;border-radius:14px;background:#2459a8;color:white;touch-action:manipulation}button.minus{background:#536174}button.reset{display:block;margin:20px auto 0;width:94%;font-size:20px;min-height:48px;background:#e5eaf0;color:#172033}</style></head><body><main><h1>カウンター</h1><output id="count" aria-live="polite">0</output><button id="plus" aria-label="増やす">＋</button> <button id="minus" class="minus" aria-label="減らす">－</button><button id="reset" class="reset">リセット</button></main><script>
+const storageKey = 'counter:' + location.pathname.replace(/index\.html$/, '');
+const display = document.getElementById('count');
+let count = 0;
+
+try {
+  const saved = localStorage.getItem(storageKey);
+  if (saved !== null && /^-?\d+$/.test(saved)) {
+    const value = Number(saved);
+    if (Number.isSafeInteger(value)) count = value;
+  }
+} catch {
+  // Keep the counter usable when browser storage is unavailable.
+}
+
+display.textContent = count;
+
+function update(value) {
+  count = value;
+  display.textContent = count;
+  try {
+    localStorage.setItem(storageKey, String(count));
+  } catch {
+    // The displayed count remains usable for this visit.
+  }
+}
+
+document.getElementById('plus').onclick = () => update(count + 1);
+document.getElementById('minus').onclick = () => update(count - 1);
+document.getElementById('reset').onclick = () => update(0);
+</script></body></html>
